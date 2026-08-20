@@ -125,6 +125,7 @@ rust_binary {
     defaults: ["bpfloader_defaults"],
     required: [
         "kernelWakelockDuration.bpf",
+        "observatoryCpu.bpf",
         "timeInState.bpf",
         "dmabufIter.bpf",
         "bpfLockContention.bpf",

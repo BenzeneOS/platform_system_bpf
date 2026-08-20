@@ -421,6 +421,22 @@ const KERNEL_WAKELOCK_DURATION_FILE: BpfFileDesc = BpfFileDesc {
     ..BPF_FILE_DESC_DEFAULT
 };
 
+const OBSERVATORY_CPU_FILE: BpfFileDesc = BpfFileDesc {
+    filename: "/system/etc/bpf/observatorycpu/observatoryCpu.bpf",
+    prefix: "observatorycpu/",
+    maps: &[
+        MapDesc::new(GID_SYSTEM, PERM_GRW, "cpu_bucket_map"),
+        MapDesc::new(GID_SYSTEM, PERM_GWO, "last_monotonic_ns_map"),
+        MapDesc::new(GID_SYSTEM, PERM_GRW, "total_new_entries_map"),
+        MapDesc::new(GID_SYSTEM, PERM_GRW, "next_pressure_at_map"),
+        MapDesc::new(GID_SYSTEM, PERM_GRW, "dropped_runtime_ns_map"),
+        MapDesc::new(GID_SYSTEM, PERM_GRW, "pressure_events"),
+    ],
+    // Deliberately left detached until Observatory's disclosed collection session starts.
+    progs: &[ProgDesc::new(GID_SYSTEM, "raw_tracepoint_sched_switch")],
+    ..BPF_FILE_DESC_DEFAULT
+};
+
 const KERNEL_WAKELOCK_DURATION_TEST_FILE: BpfFileDesc = BpfFileDesc {
     filename: "system/etc/bpf/kernelWakelockDurationTest.bpf",
     prefix: "kernelwakelockduration/",
@@ -873,6 +889,8 @@ fn libbpf_worker(file_desc: &BpfFileDesc, kvers: u32, is_user: bool) -> Result<(
 
 fn get_file_vec() -> Vec<BpfFileDesc> {
     let mut file_vec = FILE_ARR.to_vec();
+
+    file_vec.push(OBSERVATORY_CPU_FILE);
 
     if android_bpfprogs_flags::kernel_wakelock_duration() {
         file_vec.push(KERNEL_WAKELOCK_DURATION_FILE);
